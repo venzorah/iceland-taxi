@@ -171,6 +171,7 @@ export function BookingPageClient() {
             listingId: listing.id,
             listingKind: listing.kind,
             vehicleId: selectedVehicle?.id,
+            passengers,
             customerCategory: category,
             currency: quoteCurrency,
           }),
@@ -199,7 +200,7 @@ export function BookingPageClient() {
     return () => {
       cancelled = true
     }
-  }, [listing, category, quoteCurrency, vehicles, selectedVehicle])
+  }, [listing, category, quoteCurrency, vehicles, selectedVehicle, passengers])
 
   const onPay = async (payload: BookingPayPayload) => {
     if (!listing) {

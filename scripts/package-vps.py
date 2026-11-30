@@ -14,7 +14,7 @@ fixed = [
     'eslint.config.mjs', 'postcss.config.mjs', 'tailwind.config.ts', '.nvmrc', '.env.example',
     'docs/vps-deployment.md', 'docs/vps-validation.md', 'docs/vps-handoff.md',
     'docs/performance-review.md', 'docs/performance-operations.md',
-    'docs/catalogue-handover.md', 'docs/update-review-fc288ce.md',
+    'docs/catalogue-handover.md', 'docs/update-review-fc288ce.md', 'docs/vps-update-f7aba8a.md',
     'docs/postgresql-migration.md', 'docs/auth-transition.md', 'docs/auth-setup.md',
     'docs/supabase-exit-audit.md', 'docs/local-development.md', 'scripts/package-vps.py',
 ]

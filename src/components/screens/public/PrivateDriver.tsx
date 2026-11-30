@@ -1,6 +1,7 @@
 'use client'
 import { useSiteWhatsAppNumber } from '@/components/providers/SiteContent'
 
+import { PublishedServices } from '@/components/booking/PublishedServices'
 import React from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, CalendarRange, Clock3, Map } from 'lucide-react'
@@ -115,6 +116,7 @@ export default function PrivateDriver(props: Props) {
         )}
         <p className="mt-8 text-sm text-muted">Choose a listed service for a fixed price, or request a quote for a custom itinerary.</p>
       </section>
+      <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8"><PublishedServices kinds={['DRIVER']} currency={p.currency as Currency} missingOnly/></div>
     </PublicPageShell>
   )
 }

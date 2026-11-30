@@ -60,17 +60,16 @@ function parseDay(value: string) {
 
 export function appearanceFromJson(value: unknown): AppearanceConfig {
   const raw = value && typeof value === 'object' ? (value as Partial<AppearanceConfig>) : {}
-  const surfaces = { ...DEFAULT_APPEARANCE.surfaces, ...(raw.surfaces || {}) }
-  return {
-    navy: typeof raw.navy === 'string' ? raw.navy : DEFAULT_APPEARANCE.navy,
-    yellow: typeof raw.yellow === 'string' ? raw.yellow : DEFAULT_APPEARANCE.yellow,
-    mint: typeof raw.mint === 'string' ? raw.mint : DEFAULT_APPEARANCE.mint,
-    cyan: typeof raw.cyan === 'string' ? raw.cyan : DEFAULT_APPEARANCE.cyan,
-    light: raw.light !== false,
-    dark: raw.dark !== false,
-    surfaces,
-    defaultLang: raw.defaultLang === 'is' ? 'is' : 'en',
-  }
+  const light = raw.light !== false || raw.dark === false
+  const dark = raw.dark !== false
+  const surfaces = Object.fromEntries(Object.entries(DEFAULT_APPEARANCE.surfaces).map(([name, fallback]) => {
+    const requested = raw.surfaces?.[name]
+    const mode = requested === 'light' || requested === 'dark' ? requested : fallback
+    return [name, mode === 'dark' && !dark ? 'light' : mode === 'light' && !light ? 'dark' : mode]
+  })) as AppearanceConfig['surfaces']
+  const color = (key: 'navy' | 'yellow' | 'mint' | 'cyan') => typeof raw[key] === 'string' && /^#[0-9a-f]{6}$/i.test(raw[key]) ? raw[key] : DEFAULT_APPEARANCE[key]
+  return { navy: color('navy'), yellow: color('yellow'), mint: color('mint'), cyan: color('cyan'), light, dark, surfaces, defaultLang: raw.defaultLang === 'is' ? 'is' : 'en' }
+
 }
 
 export function barFromJson(value: unknown): AnnouncementBarConfig | null {

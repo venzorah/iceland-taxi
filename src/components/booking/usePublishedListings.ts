@@ -1,8 +1,8 @@
 'use client'
 import { useEffect, useSyncExternalStore } from 'react'
-import { fetchPublishedListings } from '@/lib/booking/fetch-listings'
+import { fetchPublishedCatalogue } from '@/lib/booking/fetch-listings'
 import { createCatalogueStore, type CatalogueState } from '@/lib/booking/catalogue-store'
-const store = createCatalogueStore(() => fetchPublishedListings(AbortSignal.timeout(15000)))
+const store = createCatalogueStore(() => fetchPublishedCatalogue(AbortSignal.timeout(15000)))
 const serverSnapshot: CatalogueState = { listings: null, error: '' }
 let users = 0, connected = false, interval: ReturnType<typeof setInterval> | undefined
 function connect() {

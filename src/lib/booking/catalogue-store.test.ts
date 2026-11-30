@@ -33,3 +33,16 @@ test('edits while no screen is mounted invalidate prices without a background re
   await store.invalidate();assert.equal(calls,1);assert.equal(store.getSnapshot().listings,null)
   store.subscribe(()=>{});await store.refresh();assert.equal(store.getSnapshot().listings?.[0].fromIsk,200);assert.equal(calls,2)
 })
+test('published service records share fare freshness, invalidation and failure clearing', async () => {
+  let active=true, fail=false
+  const store=createCatalogueStore(async()=>{
+    if(fail)throw Error('unavailable')
+    return {listings:[],services:active?[{id:'service',kind:'AIRPORT',active:true,titleEn:'Airport service',fromIsk:null}]:[]}
+  })
+  store.subscribe(()=>{})
+  await store.refresh()
+  assert.equal(store.getSnapshot().services?.[0].titleEn,'Airport service')
+  active=false;await store.invalidate();assert.deepEqual(store.getSnapshot().services,[])
+  fail=true;await store.refresh(true);assert.deepEqual(store.getSnapshot().services,[])
+  assert(store.getSnapshot().error)
+})

@@ -1,6 +1,7 @@
 'use client'
 import { ResponsivePhoto } from '@/components/site/ResponsivePhoto'
 
+import { PublishedServices } from '@/components/booking/PublishedServices'
 import React from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Clock, Users } from 'lucide-react'
@@ -98,6 +99,7 @@ export default function PrivateTours(props: Props) {
           ))}
         </div>
       </section>
+      <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8"><PublishedServices kinds={['TOUR']} currency={cur} missingOnly/></div>
     </PublicPageShell>
   )
 }

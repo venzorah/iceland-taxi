@@ -11,7 +11,7 @@
   --bg: #ffffff;
   --surface: #f4f7fb;
   --card: #ffffff;
-  --heading: #061b3a;
+  --heading: var(--brand-heading, #061b3a);
   --text: #1d2f4a;
   --muted: #5a6b82;
   --primary: #ffc400;
@@ -20,7 +20,7 @@
   --mint: #00cfa5;
   --mint-text: #007a62;
   --cyan: #00aeef;
-  --link: #0073a3;
+  --link: var(--brand-link, #0073a3);
   --border: #e3e9f1;
   --input: #ffffff;
   --input-border: #cfd8e4;
@@ -31,18 +31,18 @@
 }
 
 .dark {
-  --bg: #061b3a;
-  --surface: #0b294f;
-  --card: #0e2f5a;
+  --bg: var(--brand-navy, #061b3a);
+  --surface: var(--brand-surface, #0b294f);
+  --card: var(--brand-card, #0e2f5a);
   --heading: #ffffff;
   --text: #dbe5f3;
   --muted: #9bb0cc;
-  --mint-text: #00cfa5;
-  --link: #00aeef;
-  --border: #1a3c68;
-  --input: #0b294f;
+  --mint-text: var(--brand-mint, #00cfa5);
+  --link: var(--brand-cyan, #00aeef);
+  --border: var(--brand-border, #1a3c68);
+  --input: var(--brand-surface, #0b294f);
   --input-border: #24507f;
-  --success: #00cfa5;
+  --success: var(--brand-mint, #00cfa5);
   --warning: #ffc400;
   --error: #ff7a85;
 }

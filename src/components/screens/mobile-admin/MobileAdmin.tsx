@@ -1,4 +1,5 @@
 'use client'
+import { ThemeToggle } from '@/components/providers/ThemeModes'
 import { useSiteWhatsAppNumber } from '@/components/providers/SiteContent'
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
@@ -658,7 +659,7 @@ function MoreTab({
     <div className="p-4">
       <div className="flex items-center justify-between rounded-2xl border border-line bg-bg p-4">
         <span className="flex items-center gap-3 text-sm font-semibold text-heading">{theme === 'dark' ? <Moon size={18} /> : <Sun size={18} />}</span>
-        <AdminToggle label="Dark mode" checked={theme === 'dark'} onChange={enabled => onThemeChange?.(enabled ? 'dark' : 'light')} />
+        <ThemeToggle><AdminToggle label="Dark mode" checked={theme === 'dark'} onChange={enabled => onThemeChange?.(enabled ? 'dark' : 'light')} /></ThemeToggle>
       </div>
       <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-bg">
         <li>

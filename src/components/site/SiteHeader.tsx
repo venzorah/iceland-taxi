@@ -1,4 +1,5 @@
 'use client'
+import { ThemeToggle } from '@/components/providers/ThemeModes'
 import { useSiteImages } from '@/components/providers/SiteContent'
 
 import React, { useState } from 'react'
@@ -86,13 +87,13 @@ export function SiteHeader({ theme, language, currency, onThemeChange, onLanguag
               </button>
             ))}
           </div>
-          <button
+          <ThemeToggle><button
             onClick={() => onThemeChange?.(theme === 'dark' ? 'light' : 'dark')}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             className="grid h-10 w-10 place-items-center rounded-full text-heading transition-colors duration-150 hover:bg-surface active:bg-surface sm:h-9 sm:w-9 sm:border sm:border-line"
           >
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
+          </button></ThemeToggle>
           <div className="hidden lg:block"><AccountNavigation language={language} /></div>
           <button
             onClick={onBook}

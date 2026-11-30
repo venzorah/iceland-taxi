@@ -62,7 +62,7 @@ export default function Homepage(props: Props) {
   const whatsappNumber = useSiteWhatsAppNumber()
   const text = useSiteBlock
   const { listings, error: listingsError, retry: retryListings } = usePublishedListings()
-  const routes = listingsForCustomers((listings || []).filter((listing) => listing.kind === 'route' && (listing.category === 'airport' || listing.category === 'taxi'))).slice(0, 8)
+  const routes = listingsForCustomers((listings || []).filter((listing) => (listing.category === 'airport' || listing.category === 'taxi'))).slice(0, 8)
   const tours = listingsForCustomers((listings || []).filter((listing) => listing.category === 'tour')).slice(0, 6)
   const driverListing = (listings || []).find((listing) => listing.category === 'driver')
   const book = () => onSearch?.({ category: 'airport', pickup: 'Keflavík Airport (KEF)', destination: 'Reykjavík city centre', date: '', time: '', passengers: 2, luggage: 2 })
@@ -86,7 +86,7 @@ export default function Homepage(props: Props) {
           {/* Airport transfers, the primary service */}
           <section className="mx-auto w-full min-w-0 max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
             <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-              <div className="relative hidden overflow-hidden rounded-2xl sm:block">
+              <div className="relative overflow-hidden rounded-2xl">
                 <ResponsivePhoto src={images.airport} alt="Chauffeur loading luggage outside Keflavík Airport" className="aspect-[4/3] w-full object-cover" />
               </div>
               <div>

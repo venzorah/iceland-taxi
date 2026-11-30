@@ -1,5 +1,6 @@
 'use client'
 
+import { PublishedServices } from '@/components/booking/PublishedServices'
 import React from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Clock, Plane, Shield } from 'lucide-react'
@@ -39,7 +40,7 @@ export default function AirportTransfer(props: Props) {
   const cur = p.currency as Currency
   const router = useRouter()
   const {listings, error: listingsError, retry: retryListings} = usePublishedListings()
-  const routes = listingsForCustomers((listings || []).filter((listing) => listing.category === 'airport'))
+  const routes = listingsForCustomers((listings || []).filter((listing) => (listing.category === 'airport' || listing.category === 'taxi')))
 
   return (
     <PublicPageShell
@@ -106,6 +107,7 @@ export default function AirportTransfer(props: Props) {
           ))}
         </ul>
       </section>
+      <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8"><PublishedServices kinds={['AIRPORT','TAXI']} currency={cur} missingOnly/></div>
     </PublicPageShell>
   )
 }

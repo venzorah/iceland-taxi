@@ -15,6 +15,7 @@ export function Appearance() {
   const [colors, setColors] = useState(OFFICIAL)
   const [saved, setSaved] = useState({ enabled: { light: true, dark: true }, defaults: { 'Public website': 'light', 'Customer app': 'light', 'Admin dashboard': 'light', 'Driver portal': 'dark' } as Record<string, 'light' | 'dark'>, colors: OFFICIAL })
   const [preview, setPreview] = useState<{ mode: 'light' | 'dark'; device: 'desktop' | 'mobile' }>({ mode: 'light', device: 'desktop' })
+  const [loaded, setLoaded] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
   const changed = JSON.stringify({ enabled, defaults, colors }) !== JSON.stringify(saved)
 
@@ -22,7 +23,9 @@ export function Appearance() {
     let cancelled = false
     ;(async () => {
       const data = await fetch('/api/admin/theme').then((res) => res.json()).catch(() => null)
-      if (cancelled || !data?.appearance) return
+      if (cancelled) return
+      if (!data?.appearance) { setMsg('Could not load appearance settings. Refresh this page to retry.'); return }
+      setLoaded(true)
       const nextColors = { navy: data.appearance.navy, yellow: data.appearance.yellow, mint: data.appearance.mint, cyan: data.appearance.cyan }
       const nextEnabled = { light: data.appearance.light !== false, dark: data.appearance.dark !== false }
       const nextDefaults = data.appearance.surfaces || {
@@ -90,7 +93,7 @@ export function Appearance() {
         <section className="rounded-xl border border-line bg-bg p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-heading">Brand colours</h2>
-            <AdminButton disabled={!changed} onClick={() => setColors(OFFICIAL)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-link disabled:opacity-40"><RotateCcw size={14} /> Restore official defaults</AdminButton>
+            <AdminButton disabled={!loaded || JSON.stringify(colors) === JSON.stringify(OFFICIAL)} onClick={() => setColors(OFFICIAL)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-link disabled:opacity-40"><RotateCcw size={14} /> Restore official defaults</AdminButton>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {([
@@ -125,7 +128,7 @@ export function Appearance() {
           </AdminButton>
           <AdminButton
             pendingLabel="Publishing…"
-            disabled={!changed}
+            disabled={!loaded || !changed}
             onClick={async () => {
               setMsg('Saving…')
               const res = await fetch('/api/admin/theme', {
@@ -139,6 +142,7 @@ export function Appearance() {
                 return
               }
               setSaved({ colors, enabled, defaults })
+              window.dispatchEvent(new Event('itb-appearance-updated'))
               setMsg('Saved')
             }}
             className="rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-on-primary transition-colors duration-150 hover:bg-primary-hover"

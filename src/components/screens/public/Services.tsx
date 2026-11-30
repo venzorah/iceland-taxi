@@ -3,6 +3,7 @@
 import React from 'react'
 import { ArrowRight, Briefcase, Car, Clock, Plane, Route } from 'lucide-react'
 
+import { PublishedServices } from '@/components/booking/PublishedServices'
 import { PublicPageShell } from '@/components/site/PublicPageShell'
 import { useSiteBlock, useSiteImages } from '@/components/providers/SiteContent'
 import type { Currency } from '@/lib/design/data'
@@ -72,9 +73,11 @@ export default function Services(props: Props) {
     >
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
         <h1 className="font-display text-3xl font-extrabold text-heading sm:text-4xl">Services</h1>
-        <p className="mt-3 max-w-2xl text-base text-muted">Every service is configured in Admin with live prices, durations and vehicle rules. Choose a category to book or open its SEO landing page.</p>
+        <p className="mt-3 max-w-2xl text-base text-muted">Explore our published services and choose a journey to book.</p>
 
-        <div className="mt-10 grid gap-4 sm:gap-6">
+        <div className="mt-8"><PublishedServices currency={p.currency as Currency}/></div>
+        <h2 className="mt-12 font-display text-2xl font-bold text-heading">Explore our service categories</h2>
+        <div className="mt-6 grid gap-4 sm:gap-6">
             {services.map((s) => {
             const Icon = s.icon
             return (

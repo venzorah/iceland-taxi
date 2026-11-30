@@ -1,4 +1,5 @@
 'use client'
+import { ThemeToggle } from '@/components/providers/ThemeModes'
 
 import dynamic from 'next/dynamic'
 import React, { useState } from 'react'
@@ -130,9 +131,9 @@ export default function AdminDashboard(props: Props) {
             <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
               <form role="search" onSubmit={event => { event.preventDefault(); setSearchOpen(true) }} className="hidden items-center rounded-xl border border-line bg-input md:flex"><input type="search" aria-label="Search admin pages or bookings" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search admin…" className="w-36 rounded-l-xl bg-transparent px-3 py-2 text-sm text-heading outline-none lg:w-48" /><button type="submit" aria-label="Search admin" className="p-2 text-muted"><Search size={18} /></button></form><button type="button" onClick={() => setSearchOpen(true)} aria-label="Search admin" className="grid h-10 w-10 place-items-center rounded-xl text-heading md:hidden"><Search size={18} /></button>
               <AdminProfileMenu />
-              <button onClick={() => p.onThemeChange?.(th === 'dark' ? 'light' : 'dark')} aria-label="Toggle theme" className="grid h-10 w-10 sm:h-9 sm:w-9 place-items-center rounded-lg text-heading transition-colors duration-150 hover:bg-surface">
+              <ThemeToggle><button onClick={() => p.onThemeChange?.(th === 'dark' ? 'light' : 'dark')} aria-label="Toggle theme" className="grid h-10 w-10 sm:h-9 sm:w-9 place-items-center rounded-lg text-heading transition-colors duration-150 hover:bg-surface">
                 {th === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-              </button>
+              </button></ThemeToggle>
               {user && canViewAdminSection(user.role, 'messages') && <StaffNoticeBell
                 onOpenChat={(ref) => {
                   setFocusRef(ref)

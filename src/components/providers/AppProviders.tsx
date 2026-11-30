@@ -1,7 +1,7 @@
 'use client'
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 
 import { useSiteSession } from './SessionProvider'
 import { SiteContentProvider } from '@/components/providers/SiteContent'
@@ -14,6 +14,10 @@ import { WelcomeSplash } from '@/components/site/WelcomeSplash'
 import { ANNOUNCEMENTS_SEED, type AnnouncementState } from '@/lib/design/announcements'
 import type { Currency } from '@/lib/design/data'
 import type { Lang } from '@/lib/design/i18n'
+
+import { DEFAULT_APPEARANCE, appearanceFromJson } from '@/lib/admin/content'
+import { appearanceSurface, appearanceTokens, resolveTheme } from '@/lib/design/appearance'
+import { ThemeModesContext } from './ThemeModes'
 
 type Theme = 'light' | 'dark'
 
@@ -35,7 +39,11 @@ const AppContext = createContext<AppPrefs | null>(null)
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   const router = useRouter()
-  const [theme, setThemeState] = useState<Theme>('light')
+  const pathname = usePathname()
+  const [appearance, setAppearance] = useState(DEFAULT_APPEARANCE)
+  const [choices, setChoices] = useState<Record<string, Theme>>({})
+  const surface = appearanceSurface(pathname || '/')
+  const theme = resolveTheme(appearance, surface, choices[surface])
   const [language, setLanguage] = useState<Lang>('en')
   const [currency, setCurrency] = useState<Currency>('EUR')
   const [customerCategory, setCustomerCategory] = useState<'international' | 'resident'>('international')
@@ -46,7 +54,28 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = language
   }, [theme, language])
 
-  const setTheme = useCallback((t: Theme) => setThemeState(t), [])
+  const setTheme = useCallback((t: Theme) => {
+    if (!appearance[t]) return
+    setChoices(previous => {
+      const next = { ...previous, [surface]: t }
+      try { localStorage.setItem('itb-theme-preferences', JSON.stringify(next)) } catch { /* Private browsing may disable storage. */ }
+      return next
+    })
+  }, [appearance, surface])
+  useEffect(() => {
+    for (const [key, value] of Object.entries(appearanceTokens(appearance))) document.documentElement.style.setProperty(key, value)
+  }, [appearance])
+  useEffect(() => {
+    const read = () => {
+      try {
+        const raw = JSON.parse(localStorage.getItem('itb-theme-preferences') || '{}')
+        setChoices(Object.fromEntries(Object.entries(raw || {}).filter(([,v])=>v === 'light' || v === 'dark')) as Record<string,Theme>)
+      } catch { /* Ignore invalid stored UI preferences. */ }
+    }
+    read()
+    window.addEventListener('storage', read)
+    return () => window.removeEventListener('storage', read)
+  }, [])
   const go = useCallback((path: string) => router.push(path), [router])
   const setAnnouncements = useCallback(async (next: AnnouncementState) => {
     const response = await fetch('/api/announcements', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(next) })
@@ -57,12 +86,21 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let cancelled = false
-    fetch('/api/appearance')
-      .then((res) => res.json())
-      .then((data) => {
-        if (!cancelled && data?.appearance?.defaultLang === 'is') setLanguage('is')
-      })
-      .catch(() => undefined)
+    let initialized = false
+    const refreshAppearance = () => {
+      if (document.visibilityState === 'hidden') return
+      void fetch('/api/appearance', {cache:'no-store'}).then(res=>res.ok?res.json():null).then(data=>{
+        if (cancelled || !data?.appearance) return
+        const next = appearanceFromJson(data.appearance)
+        setAppearance(next)
+        if (!initialized) { initialized = true; setLanguage(next.defaultLang) }
+      }).catch(()=>undefined)
+    }
+    refreshAppearance()
+    const timer = window.setInterval(refreshAppearance, 30_000)
+    window.addEventListener('itb-appearance-updated', refreshAppearance)
+    window.addEventListener('focus', refreshAppearance)
+    document.addEventListener('visibilitychange', refreshAppearance)
     fetch('/api/announcements')
       .then((res) => res.json())
       .then((data) => {
@@ -71,6 +109,10 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       .catch(() => undefined)
     return () => {
       cancelled = true
+      window.clearInterval(timer)
+      window.removeEventListener('itb-appearance-updated', refreshAppearance)
+      window.removeEventListener('focus', refreshAppearance)
+      document.removeEventListener('visibilitychange', refreshAppearance)
     }
   }, [])
 
@@ -92,6 +134,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   )
 
   return (
+    <ThemeModesContext.Provider value={{light:appearance.light,dark:appearance.dark}}>
     <AppContext.Provider value={value}>
       <SessionProvider>
       <SiteContentProvider>
@@ -104,6 +147,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       </SiteContentProvider>
       </SessionProvider>
     </AppContext.Provider>
+    </ThemeModesContext.Provider>
   )
 }
 

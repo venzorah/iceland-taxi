@@ -1,4 +1,5 @@
 'use client'
+import { ThemeToggle } from '@/components/providers/ThemeModes'
 import { useNoticeToast } from '@/components/feedback/FormFeedback'
 import { DriverProfileMenu } from '@/components/site/DriverProfileMenu'
 import { useSiteImages } from '@/components/providers/SiteContent'
@@ -135,9 +136,9 @@ export default function DriverPortal(props: Props) {
               <LogIn size={16} /> Sign in
             </button>
             {loadError && <button onClick={() => { void load().catch(() => {}) }} className="mt-3 w-full text-sm text-link">Try again</button>}
-            <button onClick={() => p.onThemeChange?.(th === 'dark' ? 'light' : 'dark')} className="mt-4 w-full text-center text-xs font-semibold text-link">
+            <ThemeToggle><button onClick={() => p.onThemeChange?.(th === 'dark' ? 'light' : 'dark')} className="mt-4 w-full text-center text-xs font-semibold text-link">
               Toggle theme
-            </button>
+            </button></ThemeToggle>
           </div>
         </div>
       </div>
@@ -158,9 +159,9 @@ export default function DriverPortal(props: Props) {
                 </button>
               ))}
             </div>
-            <button onClick={() => p.onThemeChange?.(th === 'dark' ? 'light' : 'dark')} aria-label="Toggle theme" className="ml-auto grid h-10 w-10 place-items-center rounded-full text-heading">
+            <ThemeToggle><button onClick={() => p.onThemeChange?.(th === 'dark' ? 'light' : 'dark')} aria-label="Toggle theme" className="ml-auto grid h-10 w-10 place-items-center rounded-full text-heading">
               {th === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
+            </button></ThemeToggle>
             <DriverProfileMenu name={driver.displayName} email={driver.email} />
           </div>
         </header>

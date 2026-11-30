@@ -23,10 +23,10 @@ async function handleGET() {
 const patchSchema = z.object({
   appearance: z
     .object({
-      navy: z.string(),
-      yellow: z.string(),
-      mint: z.string(),
-      cyan: z.string(),
+      navy: z.string().regex(/^#[0-9a-f]{6}$/i),
+      yellow: z.string().regex(/^#[0-9a-f]{6}$/i),
+      mint: z.string().regex(/^#[0-9a-f]{6}$/i),
+      cyan: z.string().regex(/^#[0-9a-f]{6}$/i),
       light: z.boolean(),
       dark: z.boolean(),
       surfaces: z.record(z.string(), z.enum(['light', 'dark'])),
@@ -61,20 +61,21 @@ async function handlePATCH(req: Request) {
     },
   }
   if (!appearance.light && !appearance.dark) return jsonError(400, 'VALIDATION_ERROR', 'At least one theme must stay on.')
+  const normalized = appearanceFromJson(appearance)
   const theme = await prisma.themeSettings.upsert({
     where: { id: 'singleton' },
     create: {
       id: 'singleton',
-      appearance,
+      appearance: normalized,
       announcementBar: parsed.data.announcementBar,
       darkModeEnabled: appearance.dark,
-      defaultMode: appearance.surfaces['Public website'] === 'dark' ? 'DARK' : 'LIGHT',
+      defaultMode: normalized.surfaces['Public website'] === 'dark' ? 'DARK' : 'LIGHT',
     },
     update: {
-      appearance,
+      appearance: normalized,
       ...(parsed.data.announcementBar ? { announcementBar: parsed.data.announcementBar } : {}),
       darkModeEnabled: appearance.dark,
-      defaultMode: appearance.surfaces['Public website'] === 'dark' ? 'DARK' : 'LIGHT',
+      defaultMode: normalized.surfaces['Public website'] === 'dark' ? 'DARK' : 'LIGHT',
     },
   })
   return jsonOk({ ok: true, appearance: appearanceFromJson(theme.appearance), announcementBar: barFromJson(theme.announcementBar) })

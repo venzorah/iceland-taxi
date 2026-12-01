@@ -85,17 +85,17 @@ export default function Homepage(props: Props) {
           <PublishedListingsNotice error={listingsError} onRetry={retryListings} />
           {/* Airport transfers, the primary service */}
           <section className="mx-auto w-full min-w-0 max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
-            <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+            <div className="grid min-w-0 grid-cols-1 items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
               <div className="relative hidden overflow-hidden rounded-2xl lg:block">
                 <ResponsivePhoto src={images.airport} alt="Chauffeur loading luggage outside Keflavík Airport" className="aspect-[4/3] w-full object-cover" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="flex items-center gap-2 text-sm font-semibold text-mint-text"><Plane size={16} /> {text('home.airport.kicker')}</p>
                 <h2 className="mt-3 text-balance font-display text-2xl font-bold leading-tight text-heading sm:text-4xl">{text('home.airport.title')}</h2>
                 <p className="mt-4 text-base leading-relaxed text-muted">
                   {text('home.airport.body')}
                 </p>
-                <ul className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 lg:block lg:divide-y lg:divide-line lg:overflow-visible lg:border-y lg:border-line lg:pb-0">
+                <ul className="no-scrollbar mt-8 flex w-full min-w-0 max-w-full snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain pb-2 lg:block lg:divide-y lg:divide-line lg:overflow-visible lg:border-y lg:border-line lg:pb-0">
                   {listings === null && <li className="py-4 text-sm text-muted">Loading published prices…</li>}
                   {!listingsError && listings !== null && routes.length === 0 && <li className="py-4 text-sm text-muted">No published airport price yet.</li>}
                   {routes.map((r) => (

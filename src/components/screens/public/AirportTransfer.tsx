@@ -2,6 +2,7 @@
 
 import { PublishedServices } from '@/components/booking/PublishedServices'
 import React from 'react'
+import { ResponsivePhoto } from '@/components/site/ResponsivePhoto'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Clock, Plane, Shield } from 'lucide-react'
 
@@ -90,19 +91,24 @@ export default function AirportTransfer(props: Props) {
         </div>
 
         <h2 className="mt-12 font-display text-2xl font-bold text-heading">Popular routes</h2>
-        <ul className="mt-4 divide-y divide-line border-y border-line">
+        <ul className="mt-4 grid min-w-0 gap-5 lg:block lg:divide-y lg:divide-line lg:border-y lg:border-line">
           {listings === null && <li className="py-4 text-sm text-muted">Loading published prices…</li>}
           {!listingsError && listings !== null && routes.length === 0 && <li className="py-4 text-sm text-muted">No published airport price yet. This option is unavailable.</li>}
           {routes.map((r) => (
-            <li key={r.id} className="flex items-center gap-4 py-4">
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold text-heading">{r.fromLabel} → {customerPlaceLabel(r)}</p>
+            <li key={r.id} className="min-w-0 overflow-hidden rounded-2xl border border-line bg-card lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent">
+              <div className="overflow-hidden lg:hidden">
+                <ResponsivePhoto src={r.imageUrl || images.airport} alt={`${r.fromLabel} to ${customerPlaceLabel(r)}`} className="aspect-[4/3] w-full object-cover" />
+              </div>
+              <div className="flex min-w-0 flex-wrap items-end gap-4 p-5 sm:p-6 lg:flex-nowrap lg:items-center lg:px-0 lg:py-4">
+              <div className="w-full min-w-0 lg:w-auto lg:flex-1">
+                <p className="font-display text-lg font-bold text-heading lg:font-sans lg:text-base lg:font-semibold">{r.fromLabel} → {customerPlaceLabel(r)}</p>
                 <p className="text-sm text-muted">{[r.hoursLabel, r.km ? `${r.km} km` : null].filter(Boolean).join(' · ') || 'Fixed price'}</p>
               </div>
-              <div className="text-right">
+              <div className="lg:text-right">
                 {(listings ? passengerChoices(listings, r) : []).length > 1 ? (listings ? passengerChoices(listings, r) : []).map((choice) => <p key={choice.id} className="text-sm font-semibold text-heading">{choice.label} · {formatPrice(choice.fromIsk, cur, r.iskPerEur)}</p>) : <><p className="text-xs text-muted">Price</p><p className="font-display text-lg font-bold text-heading">{formatPrice(r.fromIsk, cur, r.iskPerEur)}</p></>}
               </div>
-              <button onClick={() => router.push(`/book?listing=${encodeURIComponent(r.id)}&kind=route`)} className="rounded-full bg-navy px-4 py-2.5 text-sm font-bold text-white dark:bg-primary dark:text-on-primary">Book</button>
+              <button onClick={() => router.push(`/book?listing=${encodeURIComponent(r.id)}&kind=${r.kind}`)} className="ml-auto shrink-0 rounded-full bg-navy px-4 py-2.5 text-sm font-bold text-white dark:bg-primary dark:text-on-primary"><span className="lg:hidden">Book Now</span><span className="hidden lg:inline">Book</span></button>
+              </div>
             </li>
           ))}
         </ul>

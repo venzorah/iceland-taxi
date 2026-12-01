@@ -75,12 +75,12 @@ export default function PrivateTours(props: Props) {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid min-w-0 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {listings === null && <p className="text-sm text-muted">Loading published prices…</p>}
           {!listingsError && listings !== null && tours.length === 0 && <p className="text-sm text-muted">No published tour price yet. This option is unavailable.</p>}
           {tours.map((tour) => (
             <article key={tour.id} className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card">
-              <img src={tour.imageUrl || images.goldenCircle} alt={tour.title} className="aspect-[4/3] w-full object-cover" />
+              <ResponsivePhoto src={tour.imageUrl || images.goldenCircle} alt={tour.title} className="aspect-[4/3] w-full object-cover" />
               <div className="flex flex-1 flex-col p-5">
                 <h2 className="font-display text-lg font-bold text-heading">{tour.title}</h2>
                 <p className="mt-2 text-sm text-muted">{tour.blurb}</p>

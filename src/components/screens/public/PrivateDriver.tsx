@@ -3,6 +3,8 @@ import { useSiteWhatsAppNumber } from '@/components/providers/SiteContent'
 
 import { PublishedServices } from '@/components/booking/PublishedServices'
 import React from 'react'
+import { ResponsivePhoto } from '@/components/site/ResponsivePhoto'
+import { customerPlaceLabel, listingsForCustomers, passengerChoices } from '@/lib/booking/listings'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, CalendarRange, Clock3, Map } from 'lucide-react'
 
@@ -43,8 +45,8 @@ export default function PrivateDriver(props: Props) {
   const images = useSiteImages()
   const content = useSiteBlocks()
   const router = useRouter()
-  const {listings, error: listingsError, retry: retryListings} = usePublishedListings()
-  const driverListings = (listings || []).filter((listing) => listing.category === 'driver')
+  const {listings, services, error: listingsError, retry: retryListings} = usePublishedListings()
+  const driverListings = listingsForCustomers((listings || []).filter((listing) => listing.category === 'driver'))
   const whatsappE164 = useSiteWhatsAppNumber()
 
 
@@ -98,22 +100,33 @@ export default function PrivateDriver(props: Props) {
             </article>
           ))}
         </div>
-        {driverListings.length > 0 && (
-          <ul className="mt-8 divide-y divide-line rounded-2xl border border-line bg-card">
-            {driverListings.map((listing) => (
-              <li key={listing.id} className="flex items-center justify-between gap-4 px-4 py-4">
-                <div>
-                  <p className="font-semibold text-heading">{listing.title}</p>
-                  <p className="text-sm text-muted">{listing.hoursLabel || 'Fixed price'}</p>
-                </div>
-                <div className="text-right">
-                  <p className="font-display text-lg font-bold text-heading">{formatPrice(listing.fromIsk, p.currency, listing.iskPerEur)}</p>
-                  <button onClick={() => router.push(`/book?listing=${encodeURIComponent(listing.id)}&kind=${listing.kind}`)} className="mt-2 rounded-full bg-navy px-4 py-2.5 text-sm font-bold text-white dark:bg-primary dark:text-on-primary">Book</button>
-                </div>
-              </li>
-            ))}
-          </ul>
+        <h2 className="mt-10 font-display text-2xl font-bold text-heading">Private driver services</h2>
+        {listings === null && <p role="status" className="mt-4 text-sm text-muted">Loading private driver services…</p>}
+        {!listingsError && listings !== null && driverListings.length === 0 && !(services || []).some(service => service.kind === 'DRIVER' && service.active) && (
+          <div className="mt-5 rounded-2xl border border-dashed border-line bg-card p-6">
+            <h3 className="font-display text-lg font-bold text-heading">Plan your private driver trip</h3>
+            <p className="mt-2 text-sm text-muted">No fixed-price driver packages are published yet. Tell us your itinerary and we’ll confirm availability and a price.</p>
+            <a href="/book?enquiry=1&destination=Private%20driver" className="mt-4 inline-flex rounded-full bg-primary px-5 py-3 text-sm font-bold text-on-primary">Request a quote</a>
+          </div>
         )}
+        <div className="mt-5 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {driverListings.map(listing => (
+            <article key={listing.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-card">
+              <ResponsivePhoto src={listing.imageUrl || images.privateDriver} alt={listing.title} className="aspect-[4/3] w-full object-cover" />
+              <div className="flex flex-1 flex-col p-5">
+                <h3 className="font-display text-lg font-bold text-heading">{listing.kind === 'route' ? `${listing.fromLabel} → ${customerPlaceLabel(listing)}` : listing.title}</h3>
+                {listing.blurb && <p className="mt-2 text-sm text-muted">{listing.blurb}</p>}
+                <p className="mt-3 text-sm text-muted">{[listing.hoursLabel, listing.paxLabel].filter(Boolean).join(' · ') || 'Fixed price'}</p>
+                <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-6">
+                  <div>
+                    {passengerChoices(listings || [], listing).length > 1 ? passengerChoices(listings || [], listing).map(choice => <p key={choice.id} className="text-sm font-semibold text-heading">{choice.label} · {formatPrice(choice.fromIsk, p.currency, listing.iskPerEur)}</p>) : <><p className="text-xs text-muted">Price</p><p className="font-display text-xl font-bold text-heading">{formatPrice(listing.fromIsk, p.currency, listing.iskPerEur)}</p></>}
+                  </div>
+                  <a href={`/book?listing=${encodeURIComponent(listing.id)}&kind=${listing.kind}`} className="rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-on-primary">Book Now</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
         <p className="mt-8 text-sm text-muted">Choose a listed service for a fixed price, or request a quote for a custom itinerary.</p>
       </section>
       <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8"><PublishedServices kinds={['DRIVER']} currency={p.currency as Currency} missingOnly/></div>

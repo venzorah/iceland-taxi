@@ -27,10 +27,11 @@ export const PUBLIC_PATHS = {
 export type PublicPathKey = keyof typeof PUBLIC_PATHS
 
 /** Header primary nav (EN keys map through i18n). */
-export const HEADER_NAV: { i18n: 'airport' | 'tours' | 'driver' | 'fleet' | 'contact'; href: string }[] = [
+export const HEADER_NAV: { i18n: 'airport' | 'tours' | 'driver' | 'fleet' | 'contact' | 'services'; href: string }[] = [
   { i18n: 'airport', href: PUBLIC_PATHS.airportTransfer },
   { i18n: 'tours', href: PUBLIC_PATHS.privateTours },
   { i18n: 'driver', href: PUBLIC_PATHS.privateDriver },
+  { i18n: 'services', href: PUBLIC_PATHS.services },
   { i18n: 'fleet', href: PUBLIC_PATHS.fleet },
   { i18n: 'contact', href: PUBLIC_PATHS.contact },
 ]

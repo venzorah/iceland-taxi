@@ -56,7 +56,7 @@ export function SiteHeader({ theme, language, currency, onThemeChange, onLanguag
           <img src={theme === 'dark' ? images.logoDark : images.logoLight} alt="Iceland Taxi Booking" className="h-16 w-auto max-w-[15.5rem] object-contain object-left sm:max-w-none lg:h-[72px]" />
         </button>
 
-        <nav className="hidden flex-1 items-center gap-6 xl:flex">
+        <nav className="hidden flex-1 items-center gap-3 xl:flex">
           {nav.map((n) => (
             <a key={n.href} href={n.href} className="whitespace-nowrap text-sm font-medium text-text transition-colors duration-150 hover:text-link">
               {n.label}

@@ -86,7 +86,7 @@ export default function Homepage(props: Props) {
           {/* Airport transfers, the primary service */}
           <section className="mx-auto w-full min-w-0 max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
             <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-              <div className="relative overflow-hidden rounded-2xl">
+              <div className="relative hidden overflow-hidden rounded-2xl lg:block">
                 <ResponsivePhoto src={images.airport} alt="Chauffeur loading luggage outside Keflavík Airport" className="aspect-[4/3] w-full object-cover" />
               </div>
               <div>
@@ -95,19 +95,24 @@ export default function Homepage(props: Props) {
                 <p className="mt-4 text-base leading-relaxed text-muted">
                   {text('home.airport.body')}
                 </p>
-                <ul className="mt-8 divide-y divide-line border-y border-line">
+                <ul className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 lg:block lg:divide-y lg:divide-line lg:overflow-visible lg:border-y lg:border-line lg:pb-0">
                   {listings === null && <li className="py-4 text-sm text-muted">Loading published prices…</li>}
                   {!listingsError && listings !== null && routes.length === 0 && <li className="py-4 text-sm text-muted">No published airport price yet.</li>}
                   {routes.map((r) => (
-                    <li key={r.id} className="flex flex-wrap items-center gap-4 py-4 sm:flex-nowrap">
-                      <div className="w-full min-w-0 sm:w-auto sm:flex-1">
-                        <p className="font-semibold leading-snug text-heading">{r.fromLabel} → {customerPlaceLabel(r)}</p>
+                    <li key={r.id} className="group flex w-[min(82%,20rem)] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line bg-card sm:w-[60%] lg:w-auto lg:flex-row lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent">
+                      <div className="overflow-hidden lg:hidden">
+                        <ResponsivePhoto src={r.imageUrl || images.airport} alt={`${r.fromLabel} to ${customerPlaceLabel(r)}`} className="aspect-[4/3] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]" />
+                      </div>
+                      <div className="flex flex-1 flex-wrap items-end gap-4 p-5 sm:p-6 lg:items-center lg:p-0 lg:py-4 lg:flex-nowrap">
+                      <div className="w-full min-w-0 lg:w-auto lg:flex-1">
+                        <p className="font-display text-lg font-bold leading-snug text-heading lg:font-sans lg:text-base lg:font-semibold">{r.fromLabel} → {customerPlaceLabel(r)}</p>
                         <p className="mt-0.5 text-sm text-muted">{[r.hoursLabel, r.km ? `${r.km} km` : null].filter(Boolean).join(' · ') || 'Fixed price'}</p>
                       </div>
-                      <div className="text-right">
+                      <div className="mt-auto lg:mt-0 lg:text-right">
                         {(listings ? passengerChoices(listings, r) : []).length > 1 ? (listings ? passengerChoices(listings, r) : []).map((choice) => <p key={choice.id} className="text-sm font-semibold text-heading">{choice.label} · {formatPrice(choice.fromIsk, cur, r.iskPerEur)}</p>) : <><p className="text-xs text-muted">Price</p><p className="font-display text-lg font-bold text-heading">{formatPrice(r.fromIsk, cur, r.iskPerEur)}</p></>}
                       </div>
-                      <a href={`/book?listing=${encodeURIComponent(r.id)}&kind=route`} aria-label={`Book Now: ${r.fromLabel} to ${r.toLabel}`} className="ml-auto inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:ml-0">Book</a>
+                      <a href={`/book?listing=${encodeURIComponent(r.id)}&kind=${r.kind}`} aria-label={`Book Now: ${r.fromLabel} to ${r.toLabel}`} className="ml-auto inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:ml-0"><span className="lg:hidden">Book Now</span><span className="hidden lg:inline">Book</span></a>
+                      </div>
                     </li>
                   ))}
                 </ul>
